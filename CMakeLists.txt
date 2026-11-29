@@ -7,6 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if (MSVC)
     add_compile_options(/utf-8 /EHs-c- /GR-)
     add_compile_definitions(_HAS_EXCEPTIONS=0)
+else()
+    add_compile_options(-fno-exceptions -fno-rtti)
 endif()
 
 option(KTUI_EXTRAS_BUILD_TESTS "Build KTUI-Extras tests" OFF)

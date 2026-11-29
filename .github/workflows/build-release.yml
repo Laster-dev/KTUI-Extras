@@ -1,0 +1,149 @@
+name: Build & Release (KTUI-Extras Gallery)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # ============================================================================
+  # Windows x64: D3D12 + Pure-GDI Gallery & Smoke Test (Clang-CL + Ninja)
+  # ============================================================================
+  build-windows:
+    name: Gallery Windows (x64 D3D12 & Pure-GDI)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout KTUI-Extras
+        uses: actions/checkout@v4
+        with:
+          path: KTUI-Extras
+
+      - name: Checkout KerneTile Core
+        uses: actions/checkout@v4
+        with:
+          repository: Laster-dev/KerneTile
+          ref: main
+          path: KerneTile
+
+      - name: Build Windows Gallery (D3D12 + Pure-GDI) & Run Tests
+        shell: pwsh
+        run: |
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $vcvarsall = Join-Path $vsPath "VC\Auxiliary\Build\vcvarsall.bat"
+          $llvmBin = ($vsPath + "\VC\Tools\Llvm\x64\bin") -replace '\\','/'
+          $ninjaBin = Join-Path $vsPath "Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja"
+          if (-not (Test-Path "$llvmBin/clang-cl.exe")) {
+            throw "clang-cl.exe not found in $llvmBin"
+          }
+          $env:PATH = "$($llvmBin -replace '/','\');$ninjaBin;$env:PATH"
+
+          New-Item -ItemType Directory -Force -Path dist/windows | Out-Null
+
+          $cmd = @(
+            "call `"$vcvarsall`" amd64",
+            "cmake -S KTUI-Extras -B build-win-x64 -G Ninja -DCMAKE_BUILD_TYPE=Release -DKTUI_EXTRAS_BUILD_GALLERY=ON -DKTUI_EXTRAS_BUILD_TESTS=ON -DKERNETILE_ROOT=KerneTile -DCMAKE_CXX_COMPILER=`"$llvmBin/clang-cl.exe`" -DCMAKE_LINKER=`"$llvmBin/lld-link.exe`" -DCMAKE_AR=`"$llvmBin/llvm-lib.exe`"",
+            "cmake --build build-win-x64 --target ktui_extras_gallery test_extras_compile",
+            "ctest --test-dir build-win-x64 --output-on-failure",
+            "cmake -S KTUI-Extras -B build-win-x64-gdi -G Ninja -DCMAKE_BUILD_TYPE=Release -DKERNETILE_WINDOWS_PURE_GDI=ON -DKTUI_EXTRAS_BUILD_GALLERY=ON -DKTUI_EXTRAS_BUILD_TESTS=OFF -DKERNETILE_ROOT=KerneTile -DCMAKE_CXX_COMPILER=`"$llvmBin/clang-cl.exe`" -DCMAKE_LINKER=`"$llvmBin/lld-link.exe`" -DCMAKE_AR=`"$llvmBin/llvm-lib.exe`"",
+            "cmake --build build-win-x64-gdi --target ktui_extras_gallery"
+          ) -join " && "
+          cmd /c $cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Copy-Item "build-win-x64/ktui_extras_gallery.exe" "dist/windows/ktui_extras_gallery-windows-x64.exe"
+          Copy-Item "build-win-x64-gdi/ktui_extras_gallery.exe" "dist/windows/ktui_extras_gallery-windows-x64-gdi.exe"
+          Get-Item dist/windows/* | Select-Object Name, Length
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ktui_extras_gallery-windows
+          path: dist/windows/*
+
+  # ============================================================================
+  # Linux x64: Gallery & Smoke Test (Clang + LLD + Ninja)
+  # ============================================================================
+  build-linux:
+    name: Gallery Linux (x64)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout KTUI-Extras
+        uses: actions/checkout@v4
+        with:
+          path: KTUI-Extras
+
+      - name: Checkout KerneTile Core
+        uses: actions/checkout@v4
+        with:
+          repository: Laster-dev/KerneTile
+          ref: main
+          path: KerneTile
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build clang lld pkg-config \
+            libpango1.0-dev libcairo2-dev libx11-dev libxi-dev \
+            libvulkan-dev glslang-tools
+
+      - name: Build Linux Gallery & Run Tests
+        run: |
+          cmake -S KTUI-Extras -B build-linux-x64 -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DKTUI_EXTRAS_BUILD_GALLERY=ON \
+            -DKTUI_EXTRAS_BUILD_TESTS=ON \
+            -DKERNETILE_ROOT=KerneTile \
+            -DCMAKE_CXX_COMPILER=clang++
+          cmake --build build-linux-x64 --target ktui_extras_gallery test_extras_compile
+          ctest --test-dir build-linux-x64 --output-on-failure
+          mkdir -p dist/linux-x64
+          cp build-linux-x64/ktui_extras_gallery dist/linux-x64/ktui_extras_gallery-linux-x64
+          chmod +x dist/linux-x64/ktui_extras_gallery-linux-x64
+
+      - name: Upload Linux Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ktui_extras_gallery-linux-x64
+          path: dist/linux-x64/*
+
+  # ============================================================================
+  # Publish GitHub Release (v* tag -> versioned release; main -> rolling latest)
+  # ============================================================================
+  release:
+    name: Publish Release
+    if: github.event_name != 'pull_request'
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish Versioned Release (v* Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+
+      - name: Update Rolling Latest Release (main)
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build (main)
+          body: "自动构建于提交 `${{ github.sha }}`，包含 Windows x64（D3D12 与 Pure-GDI）及 Linux x64 的 `ktui_extras_gallery` 独立扩展控件展厅可执行文件（收录全部 22 个扩展控件与 13 个质感微交互页面）。"
+          prerelease: true
+          make_latest: false
+          files: release-assets/*
