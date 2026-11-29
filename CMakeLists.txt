@@ -61,6 +61,28 @@ if (KTUI_EXTRAS_BUILD_GALLERY)
     if (WIN32 AND MSVC)
         set_target_properties(ktui_extras_gallery PROPERTIES LINK_FLAGS "/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup")
     endif()
+    if (EMSCRIPTEN)
+        set_target_properties(ktui_extras_gallery PROPERTIES
+            SUFFIX ".js"
+            LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/examples/shell.html"
+        )
+        target_link_options(ktui_extras_gallery PRIVATE
+            "-sALLOW_MEMORY_GROWTH=1"
+            "-sNO_EXIT_RUNTIME=1"
+            "-sMODULARIZE=1"
+            "-sEXPORT_NAME=createKtuiApp"
+            "-sENVIRONMENT=web"
+            "-sEXPORTED_RUNTIME_METHODS=['stringToUTF8','UTF8ToString','lengthBytesUTF8']"
+        )
+        add_custom_command(TARGET ktui_extras_gallery POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/examples/shell.html"
+                "$<TARGET_FILE_DIR:ktui_extras_gallery>/ktui_extras_gallery.html"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/examples/shell.html"
+                "$<TARGET_FILE_DIR:ktui_extras_gallery>/index.html"
+        )
+    endif()
 endif()
 
 if (KTUI_EXTRAS_BUILD_TESTS)

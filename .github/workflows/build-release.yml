@@ -116,12 +116,58 @@ jobs:
           path: dist/linux-x64/*
 
   # ============================================================================
+  # Web Gallery (WebAssembly Single-File HTML)
+  # ============================================================================
+  build-web:
+    name: Gallery Web (Single-File HTML)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout KTUI-Extras
+        uses: actions/checkout@v4
+        with:
+          path: KTUI-Extras
+
+      - name: Checkout KerneTile Core
+        uses: actions/checkout@v4
+        with:
+          repository: Laster-dev/KerneTile
+          ref: main
+          path: KerneTile
+
+      - name: Setup Ninja
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build
+
+      - name: Setup Emscripten SDK 3.1.56
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.56
+
+      - name: Configure & Build WebAssembly
+        run: |
+          emcmake cmake -S KTUI-Extras -B build-web -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_STANDARD=20 \
+            -DKTUI_EXTRAS_BUILD_GALLERY=ON \
+            -DKTUI_EXTRAS_BUILD_TESTS=OFF \
+            -DKERNETILE_ROOT=KerneTile
+          cmake --build build-web --target ktui_extras_gallery
+          python3 KTUI-Extras/scripts/bundle_single_html.py build-web dist/web/ktui_extras_gallery-web.html
+          ls -lh build-web/ktui_extras_gallery.wasm build-web/ktui_extras_gallery.js dist/web/ktui_extras_gallery-web.html
+
+      - name: Upload Artifact (Web Single-File HTML)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ktui_extras_gallery-web
+          path: dist/web/ktui_extras_gallery-web.html
+
+  # ============================================================================
   # Publish GitHub Release (v* tag -> versioned release; main -> rolling latest)
   # ============================================================================
   release:
     name: Publish Release
     if: github.event_name != 'pull_request'
-    needs: [build-windows, build-linux]
+    needs: [build-windows, build-linux, build-web]
     runs-on: ubuntu-24.04
 
     steps:
@@ -143,7 +189,7 @@ jobs:
         with:
           tag_name: latest
           name: Latest Build (main)
-          body: "自动构建于提交 `${{ github.sha }}`，包含 Windows x64（D3D12 与 Pure-GDI）及 Linux x64 的 `ktui_extras_gallery` 独立扩展控件展厅可执行文件（收录全部 22 个扩展控件与 13 个质感微交互页面）。"
+          body: "自动构建于提交 `${{ github.sha }}`，包含 Windows x64（D3D12 与 Pure-GDI）、Linux x64 及 Web 单文件（`ktui_extras_gallery-web.html`）的 `ktui_extras_gallery` 独立扩展控件展厅产物（收录全部 22 个扩展控件与 13 个质感微交互页面）。"
           prerelease: true
           make_latest: false
           files: release-assets/*
