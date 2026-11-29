@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   # ============================================================================
@@ -193,3 +195,35 @@ jobs:
           prerelease: true
           make_latest: false
           files: release-assets/*
+
+  # ============================================================================
+  # Deploy Web Gallery to GitHub Pages (https://laster-dev.github.io/KTUI-Extras/)
+  # ============================================================================
+  deploy-pages:
+    name: Deploy Web Gallery to Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build-web]
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download Web Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ktui_extras_gallery-web
+          path: pages-dist
+
+      - name: Prepare index.html
+        run: |
+          cp pages-dist/ktui_extras_gallery-web.html pages-dist/index.html
+          ls -lh pages-dist/
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -5,12 +5,16 @@
 </p>
 
 <p align="center">
+  <a href="https://laster-dev.github.io/KTUI-Extras/"><img src="https://img.shields.io/badge/Live%20Demo-WebAssembly%20Gallery-0078D4?style=for-the-badge&logo=webassembly" alt="Live Demo"></a>
   <a href="https://github.com/Laster-dev/KerneTile"><img src="https://img.shields.io/badge/Core-KerneTile%20%2F%20KTUI-0078D4?style=for-the-badge" alt="Core Repo"></a>
   <a href="https://github.com/Laster-dev/KTUI-Extras/actions/workflows/build-release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Laster-dev/KTUI-Extras/build-release.yml?branch=main&style=for-the-badge&label=CI%20%26%20Gallery" alt="CI Status"></a>
   <img src="https://img.shields.io/badge/C%2B%2B-20%20(Header--Only)-00599C?style=for-the-badge&logo=c%2B%2B" alt="C++20">
   <img src="https://img.shields.io/badge/Widgets-22%20Extended%20Controls-6F42C1?style=for-the-badge" alt="22 Widgets">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
+
+> 🌐 **在线体验 KTUI-Extras Gallery（WebAssembly 单文件）**：[https://laster-dev.github.io/KTUI-Extras/](https://laster-dev.github.io/KTUI-Extras/)  
+> 📦 **预编译桌面版下载**：前往 [GitHub Releases](https://github.com/Laster-dev/KTUI-Extras/releases) 下载 Windows（D3D12 / Pure-GDI）、Linux 及离线 Web 单文件展厅。
 
 为了让核心框架 [**KerneTile & KTUI**](https://github.com/Laster-dev/KerneTile) 始终保持极简体积、零冗余依赖与低维护成本，重型工作台组件、专业工具控件及垂直领域控件已全部拆分至本仓库（`KTUI-Extras`），以纯头文件库 `KTUI::extras` 的形式按需引入。
 
