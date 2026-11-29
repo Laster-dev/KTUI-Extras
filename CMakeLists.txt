@@ -10,8 +10,9 @@ if (MSVC)
 endif()
 
 option(KTUI_EXTRAS_BUILD_TESTS "Build KTUI-Extras tests" OFF)
+option(KTUI_EXTRAS_FETCH_CORE "Fetch KerneTile from GitHub if local KERNETILE_ROOT is not found" OFF)
 
-# 允许外部传入 KerneTile 源码根目录，或通过 find_package 查找
+# 允许外部传入 KerneTile 源码根目录，或通过 FetchContent 自动拉取
 set(KERNETILE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../KerneTile" CACHE PATH "Path to KerneTile core repository")
 
 add_library(ktui_extras INTERFACE)
@@ -31,6 +32,16 @@ elseif (EXISTS "${KERNETILE_ROOT}/CMakeLists.txt")
     else()
         target_link_libraries(ktui_extras INTERFACE ktui_pal kernetile_engine)
     endif()
+elseif (KTUI_EXTRAS_FETCH_CORE)
+    include(FetchContent)
+    FetchContent_Declare(
+        KerneTile
+        GIT_REPOSITORY https://github.com/Laster-dev/KerneTile.git
+        GIT_TAG        main
+        GIT_SHALLOW    TRUE
+    )
+    FetchContent_MakeAvailable(KerneTile)
+    target_link_libraries(ktui_extras INTERFACE KTUI::core)
 endif()
 
 if (KTUI_EXTRAS_BUILD_TESTS)
