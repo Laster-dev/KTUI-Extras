@@ -98,11 +98,19 @@ target_link_libraries(my_app PRIVATE KTUI::core KTUI::extras)
 
 ---
 
-## 本地编译验证（冒烟测试）
+## 构建并运行 KTUI-Extras Gallery
+
+仓库内置独立的 **`ktui_extras_gallery`** 演示程序（完整收录全部 22 个扩展控件与 13 个质感微交互页面，支持深浅主题切换、侧边栏搜索与键盘导航）：
 
 ```powershell
 # 指定本地 KerneTile 源码路径（若与 KTUI-Extras 同级可省略 -DKERNETILE_ROOT）
-cmake -B build -DKTUI_EXTRAS_BUILD_TESTS=ON -DKERNETILE_ROOT=../KerneTile
+cmake -B build -DKTUI_EXTRAS_BUILD_GALLERY=ON -DKTUI_EXTRAS_BUILD_TESTS=ON -DKERNETILE_ROOT=../KerneTile
+cmake --build build --config Release --target ktui_extras_gallery --parallel
+
+# 运行扩展控件展厅
+.\build\Release\ktui_extras_gallery.exe
+
+# 运行编译冒烟测试
 cmake --build build --config Release --target test_extras_compile
 ctest --test-dir build -C Release --output-on-failure
 ```

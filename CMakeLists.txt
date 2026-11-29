@@ -10,6 +10,7 @@ if (MSVC)
 endif()
 
 option(KTUI_EXTRAS_BUILD_TESTS "Build KTUI-Extras tests" OFF)
+option(KTUI_EXTRAS_BUILD_GALLERY "Build KTUI-Extras Gallery application" ON)
 option(KTUI_EXTRAS_FETCH_CORE "Fetch KerneTile from GitHub if local KERNETILE_ROOT is not found" OFF)
 
 # 允许外部传入 KerneTile 源码根目录，或通过 FetchContent 自动拉取
@@ -42,6 +43,22 @@ elseif (KTUI_EXTRAS_FETCH_CORE)
     )
     FetchContent_MakeAvailable(KerneTile)
     target_link_libraries(ktui_extras INTERFACE KTUI::core)
+endif()
+
+if (KTUI_EXTRAS_BUILD_GALLERY)
+    file(GLOB_RECURSE KTUI_EXTRAS_GALLERY_PAGES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/pages/*.cpp"
+    )
+    add_executable(ktui_extras_gallery
+        examples/main.cpp
+        examples/gallery_app.cpp
+        ${KTUI_EXTRAS_GALLERY_PAGES}
+    )
+    target_include_directories(ktui_extras_gallery PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/examples")
+    target_link_libraries(ktui_extras_gallery PRIVATE KTUI::extras)
+    if (WIN32 AND MSVC)
+        set_target_properties(ktui_extras_gallery PROPERTIES LINK_FLAGS "/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup")
+    endif()
 endif()
 
 if (KTUI_EXTRAS_BUILD_TESTS)
