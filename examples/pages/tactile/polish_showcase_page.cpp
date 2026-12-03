@@ -1,3 +1,4 @@
+#include <ktui_extras/detail/event_compat.hpp>
 #include "../gallery_pages.hpp"
 #include <cstdio>
 #include <memory>
@@ -13,6 +14,8 @@ namespace {
 // 对比预览：连续暗色柔和渐变条，方便直观看出 8-bit IGN 抖动消除色带的效果
 class RenderGradientBandingPreview : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderGradientBandingPreview() = default;
 
     void perform_layout() override {
@@ -63,6 +66,8 @@ private:
 // 对比预览：多组 1.0px 发丝线网格与细边框（用于直观验证 125%/150% 分数 DPI 物理像素吸附）
 class RenderHairlineSnapPreview : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderHairlineSnapPreview() = default;
 
     void perform_layout() override {

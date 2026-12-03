@@ -1,3 +1,4 @@
+#include <ktui_extras/detail/event_compat.hpp>
 #include "../gallery_pages.hpp"
 #include <kernetile/math/color_space.hpp>
 #include <kernetile/text/stem_darkening.hpp>
@@ -44,6 +45,8 @@ WidgetPtr attach_page_state(std::shared_ptr<StateT> state, WidgetPtr page) {
 // ============================================================================
 class RenderFontGammaComparePreview : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     void set_enabled_hint(bool v) {
         if (m_global_enabled != v) {
             m_global_enabled = v;
@@ -169,6 +172,8 @@ inline FontGammaComparePreview::operator WidgetPtr() const {
 
 class RenderFontGammaLadder final : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     void perform_layout() override {
         float w = m_constraints.has_bounded_width() ? m_constraints.max_width : 640.0f;
         m_size = m_constraints.constrain(Vec2{w, 168.0f});
@@ -234,6 +239,8 @@ inline FontGammaLadder::operator WidgetPtr() const {
 // ============================================================================
 class RenderDirectionalRimStage : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderDirectionalRimStage() {
         cursor_shape = CursorShape::Crosshair;
         on_pointer_move = [this](PointerEvent& ev) {
@@ -421,6 +428,8 @@ static constexpr GradientPair kGradientPairs[] = {
 
 class RenderOkLabGradientPreview : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     void set_pair_idx(int idx) {
         int clamped = std::clamp(idx, 0, 3);
         if (m_pair_idx != clamped) {
@@ -514,6 +523,8 @@ inline OkLabGradientPreview::operator WidgetPtr() const {
 
 class RenderOkLabThemeMorphPreview : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     void set_morph_t(float t) {
         float clamped = std::clamp(t, 0.0f, 1.0f);
         if (m_t != clamped) {
@@ -609,6 +620,8 @@ inline OkLabThemeMorphPreview::operator WidgetPtr() const {
 // ============================================================================
 class RenderAcrylicGrainPreview final : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     void set_grain_amount(float a) {
         float c = std::clamp(a, 0.0f, 0.20f);
         if (m_amount != c) { m_amount = c; mark_needs_paint(); }
@@ -740,6 +753,8 @@ struct AcrylicGrainPageState {
 // ============================================================================
 class RenderInsetShadowStage final : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     void set_blur(float b) { float c = std::clamp(b, 0.5f, 16.0f); if (m_blur != c) { m_blur = c; mark_needs_paint(); } }
     void set_spread(float s) { float c = std::clamp(s, -4.0f, 8.0f); if (m_spread != c) { m_spread = c; mark_needs_paint(); } }
     void set_offset_y(float y) { float c = std::clamp(y, -8.0f, 10.0f); if (m_offset_y != c) { m_offset_y = c; mark_needs_paint(); } }
@@ -830,6 +845,8 @@ inline InsetShadowStage::operator WidgetPtr() const {
 // ============================================================================
 class RenderMetaballsStage final : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderMetaballsStage() {
         cursor_shape = CursorShape::Crosshair;
         on_pointer_move = [this](PointerEvent& ev) {

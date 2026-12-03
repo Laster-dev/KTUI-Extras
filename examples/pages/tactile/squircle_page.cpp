@@ -1,3 +1,4 @@
+#include <ktui_extras/detail/event_compat.hpp>
 #include "../gallery_pages.hpp"
 #include <algorithm>
 #include <cmath>
@@ -14,6 +15,8 @@ namespace {
 // 交互式 G1 普通圆角 vs Apple G2 连续超椭圆叠加对比 + 曲率分布图控件
 class RenderSquircleVisualizer : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderSquircleVisualizer() = default;
 
     void set_radius(float r) {
