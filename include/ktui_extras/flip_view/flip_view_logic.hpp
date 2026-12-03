@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "flip_view_data.hpp"
 #include "flip_view_style.hpp"
 #include <ktui/widgets/common/fluent_icons.hpp>
@@ -18,6 +20,8 @@ namespace ktui {
 // 支持左右悬浮翻页箭头、触控左右滑动切页与 FrameClock 驱动的平滑位移过渡动画
 class RenderFlipView : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderFlipView() noexcept {
         setup_behavior();
     }
@@ -149,21 +153,7 @@ private:
     }
 
     void setup_behavior() {
-        on_pointer_preview = [this](PointerEvent& e) {
-            if (e.device_kind != PointerDeviceKind::Touch) return;
-            if (e.type == PlatformEventType::PointerDown) {
-                m_touch_start_x = e.local_position.x;
-                m_touch_start_y = e.local_position.y;
-                m_touch_active = true;
-            } else if (e.type == PlatformEventType::PointerMove && m_touch_active) {
-                float dx = e.local_position.x - m_touch_start_x;
-                float dy = e.local_position.y - m_touch_start_y;
-                if (std::abs(dx) > touch::kTouchSlopPx && touch::is_horizontal_drag(dx, dy)) {
-                    e.gesture_capture_target = this;
-                    e.stop_propagation();
-                }
-            }
-        };
+
         on_pointer_enter = [this](PointerEvent&) { m_hovered = true; mark_needs_paint(); };
         on_pointer_exit = [this](PointerEvent&) {
             m_hovered = m_hover_prev = m_hover_next = false;

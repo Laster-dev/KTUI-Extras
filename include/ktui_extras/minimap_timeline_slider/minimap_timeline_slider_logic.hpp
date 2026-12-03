@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "minimap_timeline_slider_data.hpp"
 #include "minimap_timeline_slider_style.hpp"
 #include <ktui/event/event_types.hpp>
@@ -18,6 +20,8 @@ namespace ktui {
 // - 悬停垂直准星与实时采样值浮标；Fluent 2 双层浮雕滑块手柄，支持缩放与整体平移选区
 class RenderMinimapTimelineSlider : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderMinimapTimelineSlider(std::vector<float> samples = {},
                                 float start_ratio = 0.25f,
                                 float end_ratio = 0.70f,
@@ -207,21 +211,7 @@ private:
             mark_needs_paint();
         };
 
-        on_pointer_preview = [this](PointerEvent& ev) {
-            if (ev.device_kind != PointerDeviceKind::Touch) return;
-            if (ev.type == PlatformEventType::PointerDown) {
-                m_touch_start_x = ev.position.x;
-                m_touch_start_y = ev.position.y;
-                m_touch_down = true;
-            } else if (ev.type == PlatformEventType::PointerMove && m_touch_down && m_drag_mode != DragMode::None) {
-                float dx = ev.position.x - m_touch_start_x;
-                float dy = ev.position.y - m_touch_start_y;
-                if (touch::is_horizontal_drag(dx, dy, 6.0f)) {
-                    ev.gesture_capture_target = this;
-                    ev.stop_propagation();
-                }
-            }
-        };
+
 
         on_pointer_cancel = [this](PointerEvent&) {
             m_touch_down = false;

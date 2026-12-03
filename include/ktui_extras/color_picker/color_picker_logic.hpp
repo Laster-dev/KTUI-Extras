@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "color_picker_data.hpp"
 #include "color_picker_style.hpp"
 #include <ktui/widgets/common/fluent_chrome.hpp>
@@ -21,6 +23,8 @@ namespace ktui {
 // WinUI 3 ColorPicker 固定尺寸弹出浮层面板 (324 x 268 / 242px)
 class RenderColorPickerPopup : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderColorPickerPopup(Color initial_color,
                            bool alpha_enabled,
                            Fn<void(const Color&)> on_color_changed)
@@ -305,7 +309,6 @@ private:
             else if (m_alpha_enabled && alpha_hit.contains(e.local_position)) m_drag = DragTarget::Alpha;
             else return;
             if (e.device_kind == PointerDeviceKind::Touch) {
-                e.gesture_capture_target = this;
             }
             apply_drag(e.local_position);
             e.stop_propagation();
@@ -343,6 +346,8 @@ private:
 // WinUI 3 ColorPicker 紧凑触发器渲染盒 (点击弹出固定尺寸 324px 真高斯阴影选色浮层)
 class RenderColorPicker : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderColorPicker() noexcept {
         is_focusable = true;
         cursor_shape = CursorShape::PointingHand;

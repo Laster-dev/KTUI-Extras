@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include <ktui/core/strings.hpp>
 
 #include "spotlight_tour_data.hpp"
@@ -52,6 +54,8 @@ struct SpotlightStep {
 // - TeachingTip 质感卡片：自动多行 UTF-8 折行、PipsPager 步骤圆点、入场缓动与平滑滑移
 class RenderSpotlightTourOverlay : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderSpotlightTourOverlay(std::vector<SpotlightStep> steps,
                                Fn<void(size_t)> on_step_changed,
                                Fn<void(bool)> on_finished)

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "teaching_tip_data.hpp"
 #include "teaching_tip_style.hpp"
 #include <ktui/widgets/common/fluent_chrome.hpp>
@@ -21,6 +23,8 @@ namespace ktui {
 // 复用 FluentPopupSurface 32dp 真高斯阴影与 130ms 缓出展开动效，带指向目标的矢量三角尾标 (Tail)
 class RenderTeachingTip : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderTeachingTip(TeachingTipDesc desc,
                       bool show_tail,
                       bool tail_on_top,

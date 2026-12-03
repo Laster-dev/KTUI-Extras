@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "rating_control_data.hpp"
 #include "rating_control_style.hpp"
 #include <ktui/event/event_types.hpp>
@@ -18,23 +20,27 @@ namespace ktui {
 // 支持整星/半星精度、Hover 实时预览、二次点击清零、只读展示与自定义说明文案
 class RenderRatingControl : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderRatingControl() noexcept {
         is_focusable = true;
         cursor_shape = CursorShape::PointingHand;
         setup_behavior();
-        on_key = [this](KeyEvent& ev) {
+        on_key_event = [this](const KeyEvent& ev) -> KeyEventResult {
             if (!m_read_only && ev.type == PlatformEventType::KeyDown) {
                 const float step = m_allow_half ? 0.5f : 1.0f;
-                if (ev.key_code == 37 || ev.key_code == 39) {
-                    float next = std::clamp(m_value + (ev.key_code == 39 ? step : -step), 0.0f, static_cast<float>(m_max_rating));
+                if (ktui::extras_detail::vk_from_key_event(ev) == 37 || ktui::extras_detail::vk_from_key_event(ev) == 39) {
+                    float next = std::clamp(m_value + (ktui::extras_detail::vk_from_key_event(ev) == 39 ? step : -step), 0.0f, static_cast<float>(m_max_rating));
                     if (std::abs(next - m_value) > 0.001f) {
                         m_value = next;
                         mark_needs_paint();
                         if (m_on_value_changed) m_on_value_changed(m_value);
                     }
-                    ev.stop_propagation();
+                    /* handled */
                 }
             }
+        
+            return KeyEventResult::Ignored;
         };
     }
 
@@ -190,30 +196,7 @@ private:
     }
 
     void setup_behavior() {
-        on_pointer_preview = [this](PointerEvent& e) {
-            if (m_read_only || e.device_kind != PointerDeviceKind::Touch) return;
-            if (e.type == PlatformEventType::PointerDown) {
-                m_touch_down = true;
-                m_touch_scrubbing = false;
-                m_touch_start_x = e.position.x;
-                m_touch_start_y = e.position.y;
-            } else if (e.type == PlatformEventType::PointerMove && m_touch_down && !m_touch_scrubbing) {
-                float dx = e.position.x - m_touch_start_x;
-                float dy = e.position.y - m_touch_start_y;
-                if (touch::is_horizontal_drag(dx, dy, 8.0f)) {
-                    m_touch_scrubbing = true;
-                    float hv = rating_at_x(e.local_position.x);
-                    if (hv > 0.0f && std::abs(hv - m_value) > 0.001f) {
-                        m_value = hv;
-                        m_hover_value = hv;
-                        if (m_on_value_changed) m_on_value_changed(m_value);
-                        mark_needs_paint();
-                    }
-                    e.gesture_capture_target = this;
-                    e.stop_propagation();
-                }
-            }
-        };
+
         on_pointer_move = [this](PointerEvent& e) {
             if (m_read_only) return;
             float hv = rating_at_x(e.local_position.x);

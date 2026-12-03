@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "inspector_grid_data.hpp"
 #include "inspector_grid_style.hpp"
 #include <ktui/widgets/scroll/scrollbar.hpp>
@@ -21,6 +23,8 @@ namespace ktui {
 // - 悬停一键复制单值（绿色 ✓ 动效）+ 非默认值一键恢复 + 垂直滚动条 + 滚轮/触控滚动
 class RenderInspectorGrid : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     static constexpr float kRowH = 30.0f;
 
     RenderInspectorGrid(std::vector<InspectorRow> rows = {},
@@ -38,12 +42,12 @@ public:
         m_text_editor->set_custom_height(24.0f);
         m_text_editor->set_custom_padding(EdgeInsets(2.0f, 4.0f));
         m_text_editor->set_custom_font_size(12.0f);
-        m_text_editor->set_key_intercept([this](KeyEvent& ev) -> bool {
+        m_text_editor->set_key_intercept([this](const KeyEvent& ev) -> KeyEventResult {
             if (ev.type == PlatformEventType::KeyDown) {
-                if (ev.key_code == 0x0D) { commit_edit(); ev.stop_propagation(); return true; }
-                if (ev.key_code == 0x1B) { cancel_edit(); ev.stop_propagation(); return true; }
+                if (ktui::extras_detail::vk_from_key_event(ev) == 0x0D) { commit_edit(); return KeyEventResult::Handled; }
+                if (ktui::extras_detail::vk_from_key_event(ev) == 0x1B) { cancel_edit(); return KeyEventResult::Handled; }
             }
-            return false;
+            return KeyEventResult::Ignored;
         });
         auto prev_txt_focus = m_text_editor->on_focus;
         m_text_editor->on_focus = [this, prev_txt_focus](FocusEvent& ev) {
@@ -58,12 +62,12 @@ public:
             nb_in->set_custom_height(26.0f);
             nb_in->set_custom_font_size(12.0f);
             nb_in->set_custom_padding(EdgeInsets(2.0f, 34.0f, 2.0f, 6.0f));
-            nb_in->set_key_intercept([this](KeyEvent& ev) -> bool {
+            nb_in->set_key_intercept([this](const KeyEvent& ev) -> KeyEventResult {
                 if (ev.type == PlatformEventType::KeyDown) {
-                    if (ev.key_code == 0x0D) { commit_edit(); ev.stop_propagation(); return true; }
-                    if (ev.key_code == 0x1B) { cancel_edit(); ev.stop_propagation(); return true; }
+                    if (ktui::extras_detail::vk_from_key_event(ev) == 0x0D) { commit_edit(); return KeyEventResult::Handled; }
+                    if (ktui::extras_detail::vk_from_key_event(ev) == 0x1B) { cancel_edit(); return KeyEventResult::Handled; }
                 }
-                return false;
+                return KeyEventResult::Ignored;
             });
             auto prev_num_focus = nb_in->on_focus;
             nb_in->on_focus = [this, prev_num_focus](FocusEvent& ev) {

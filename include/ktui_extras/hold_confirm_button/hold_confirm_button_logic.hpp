@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include <ktui/core/strings.hpp>
 
 #include "hold_confirm_button_data.hpp"
@@ -21,6 +23,8 @@ namespace ktui {
 // - 完成瞬间柔和过渡至 Fluent 2 Success 态并绘制矢量对勾，松手立即平滑回弹
 class RenderHoldConfirmButton : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderHoldConfirmButton(std::string text = FrameworkStrings::current().hold_confirm_default,
                             std::string holding_text = FrameworkStrings::current().hold_confirm_holding,
                             std::string confirmed_text = FrameworkStrings::current().hold_confirm_done,
@@ -323,7 +327,6 @@ private:
             m_confirm_flash = 0.0f;
             m_last_tick = std::chrono::steady_clock::now();
             if (ev.device_kind == PointerDeviceKind::Touch) {
-                ev.gesture_capture_target = this;
             }
             mark_needs_paint();
             ev.stop_propagation();

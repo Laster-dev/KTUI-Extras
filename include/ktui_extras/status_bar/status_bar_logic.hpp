@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "status_bar_data.hpp"
 #include "status_bar_style.hpp"
 #include <ktui/app/window.hpp>
@@ -16,6 +18,8 @@ namespace ktui {
 // 左侧常驻统计/偏移信息，右侧放编码/换行符/刷新率等可点击切换槽位（直接复用 MenuFlyout）
 class RenderStatusBar : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderStatusBar(std::vector<StatusBarSlot> slots = {})
         : m_slots(std::move(slots)) {
         setup_behavior();

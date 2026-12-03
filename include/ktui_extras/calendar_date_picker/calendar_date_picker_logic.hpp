@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "calendar_date_picker_data.hpp"
 #include "calendar_date_picker_style.hpp"
 #include <ktui/widgets/common/fluent_chrome.hpp>
@@ -24,6 +26,8 @@ namespace ktui {
 // WinUI 3 CalendarDatePicker 悬浮月历弹窗 (支持单日 & 日期区间选择 + 滚轮切月与平滑滑入动画)
 class RenderCalendarPopup : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderCalendarPopup(CalendarDate selected,
                         CalendarDate min_date,
                         CalendarDate max_date,
@@ -621,6 +625,8 @@ private:
 // WinUI 3 CalendarDatePicker 日历日期选择器渲染盒
 class RenderCalendarDatePicker : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderCalendarDatePicker() noexcept {
         is_focusable = true;
         cursor_shape = CursorShape::PointingHand;

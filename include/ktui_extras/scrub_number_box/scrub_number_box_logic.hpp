@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "scrub_number_box_data.hpp"
 #include "scrub_number_box_style.hpp"
 #include <ktui/event/event_types.hpp>
@@ -21,6 +23,8 @@ namespace ktui {
 // - 单击数值进入全选编辑（直接打字覆盖），双击恢复默认值
 class RenderScrubNumberBox : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderScrubNumberBox(std::string label = "Value",
                          double value = 0.0,
                          double min_val = -10000.0,
@@ -183,22 +187,7 @@ private:
     }
 
     void setup_behavior() {
-        on_pointer_preview = [this](PointerEvent& ev) {
-            if (ev.device_kind != PointerDeviceKind::Touch || m_editing) return;
-            if (ev.type == PlatformEventType::PointerDown) {
-                m_touch_start_x = ev.position.x;
-                m_touch_start_y = ev.position.y;
-            } else if (ev.type == PlatformEventType::PointerMove && m_pressed && !m_scrubbing) {
-                float dx = ev.position.x - m_touch_start_x;
-                float dy = ev.position.y - m_touch_start_y;
-                if (touch::is_horizontal_drag(dx, dy, 8.0f)) {
-                    m_scrubbing = true;
-                    m_prev_x = ev.local_position.x;
-                    ev.gesture_capture_target = this;
-                    ev.stop_propagation();
-                }
-            }
-        };
+
         on_pointer_enter = [this](PointerEvent&) { m_hovered = true; mark_needs_paint(); };
         on_pointer_exit = [this](PointerEvent&) {
             m_hovered = false;
@@ -314,41 +303,42 @@ private:
             ev.stop_propagation();
         };
 
-        on_key = [this](KeyEvent& ev) {
+        on_key_event = [this](const KeyEvent& ev) -> KeyEventResult {
             if (!m_editing) {
-                if (ev.type == PlatformEventType::KeyDown && (ev.key_code == 0x26 || ev.key_code == 0x28)) {
+                if (ev.type == PlatformEventType::KeyDown && (ktui::extras_detail::vk_from_key_event(ev) == 0x26 || ktui::extras_detail::vk_from_key_event(ev) == 0x28)) {
                     double mult = ev.modifiers.shift ? 10.0 : (ev.modifiers.alt ? 0.1 : 1.0);
-                    set_value(m_value + (ev.key_code == 0x26 ? 1.0 : -1.0) * m_step * mult, true);
-                    ev.stop_propagation();
+                    set_value(m_value + (ktui::extras_detail::vk_from_key_event(ev) == 0x26 ? 1.0 : -1.0) * m_step * mult, true);
+                    /* handled */
                 }
-                return;
+                return KeyEventResult::Ignored;
             }
             if (ev.type == PlatformEventType::ImeCommit) {
-                for (char c : ev.text) {
+                for (char c : ev.character) {
                     if ((c >= '0' && c <= '9') || c == '.' || c == '-') {
                         if (m_select_all) { m_edit_buf.clear(); m_select_all = false; }
                         m_edit_buf.push_back(c);
                     }
                 }
                 mark_needs_paint();
-                ev.stop_propagation();
-                return;
+                return KeyEventResult::Handled;
             }
-            if (ev.type != PlatformEventType::KeyDown) return;
-            if (ev.key_code == 0x08) {
+            if (ev.type != PlatformEventType::KeyDown) return KeyEventResult::Ignored;
+            if (ktui::extras_detail::vk_from_key_event(ev) == 0x08) {
                 if (m_select_all) { m_edit_buf.clear(); m_select_all = false; }
                 else if (!m_edit_buf.empty()) m_edit_buf.pop_back();
                 mark_needs_paint();
-                ev.stop_propagation();
-            } else if (ev.key_code == 0x0D) {
+                /* handled */
+            } else if (ktui::extras_detail::vk_from_key_event(ev) == 0x0D) {
                 commit_edit();
-                ev.stop_propagation();
-            } else if (ev.key_code == 0x1B) {
+                /* handled */
+            } else if (ktui::extras_detail::vk_from_key_event(ev) == 0x1B) {
                 m_editing = false;
                 m_select_all = false;
                 mark_needs_paint();
-                ev.stop_propagation();
+                /* handled */
             }
+        
+            return KeyEventResult::Ignored;
         };
     }
 

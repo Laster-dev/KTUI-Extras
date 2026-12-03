@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include <ktui/core/strings.hpp>
 
 #include "query_filter_builder_data.hpp"
@@ -365,59 +367,52 @@ private:
             notify_changed();
         });
 
-        set_key_intercept([this](KeyEvent& ev) -> bool {
-            if (ev.type != PlatformEventType::KeyDown) return false;
+        set_key_intercept([this](const KeyEvent& ev) -> KeyEventResult {
+            if (ev.type != PlatformEventType::KeyDown) return KeyEventResult::Ignored;
             const std::string& cur = RenderTextBox::text();
 
-            if (ev.key_code == 0x08) { // Backspace
+            if (ktui::extras_detail::vk_from_key_event(ev) == 0x08) { // Backspace
                 if (!m_raw_mode && m_selected_pill >= 0) {
                     remove_token(static_cast<size_t>(m_selected_pill));
-                    ev.stop_propagation();
-                    return true;
+                    return KeyEventResult::Handled;
                 }
                 if (!m_raw_mode && cur.empty() && !m_tokens.empty()) {
                     remove_token(m_tokens.size() - 1);
-                    ev.stop_propagation();
-                    return true;
+                    return KeyEventResult::Handled;
                 }
-            } else if (ev.key_code == 0x25 && !m_raw_mode && cursor_index() == 0 && !has_selection()) {
+            } else if (ktui::extras_detail::vk_from_key_event(ev) == 0x25 && !m_raw_mode && cursor_index() == 0 && !has_selection()) {
                 if (!m_tokens.empty()) {
                     if (m_selected_pill < 0) m_selected_pill = static_cast<int>(m_tokens.size()) - 1;
                     else if (m_selected_pill > 0) --m_selected_pill;
                     mark_needs_paint();
-                    ev.stop_propagation();
-                    return true;
+                    return KeyEventResult::Handled;
                 }
-            } else if (ev.key_code == 0x27 && !m_raw_mode && m_selected_pill >= 0) {
+            } else if (ktui::extras_detail::vk_from_key_event(ev) == 0x27 && !m_raw_mode && m_selected_pill >= 0) {
                 if (m_selected_pill + 1 < static_cast<int>(m_tokens.size())) ++m_selected_pill;
                 else m_selected_pill = -1;
                 mark_needs_paint();
-                ev.stop_propagation();
-                return true;
-            } else if (ev.key_code == 0x0D) { // Enter
+                return KeyEventResult::Handled;
+            } else if (ktui::extras_detail::vk_from_key_event(ev) == 0x0D) { // Enter
                 if (!m_raw_mode) {
                     size_t colon = cur.find(':');
                     if (colon != std::string::npos && colon > 0 && colon + 1 < cur.size()) {
                         add_token(cur.substr(0, colon), cur.substr(colon + 1));
                         close_popup();
-                        ev.stop_propagation();
-                        return true;
+                        return KeyEventResult::Handled;
                     }
                 } else {
                     toggle_raw_mode();
-                    ev.stop_propagation();
-                    return true;
+                    return KeyEventResult::Handled;
                 }
-            } else if (ev.key_code == 0x1B) { // Esc
+            } else if (ktui::extras_detail::vk_from_key_event(ev) == 0x1B) { // Esc
                 if (m_popup_id != 0 || m_selected_pill >= 0) {
                     close_popup();
                     m_selected_pill = -1;
                     mark_needs_paint();
-                    ev.stop_propagation();
-                    return true;
+                    return KeyEventResult::Handled;
                 }
             }
-            return false;
+            return KeyEventResult::Ignored;
         });
 
         auto prev_down = on_pointer_down;

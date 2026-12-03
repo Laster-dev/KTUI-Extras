@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "rolling_number_data.hpp"
 #include "rolling_number_style.hpp"
 #include <ktui/animation/motion.hpp>
@@ -23,6 +25,8 @@ namespace ktui {
 // ============================================================================
 class RenderRollingNumber final : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderRollingNumber() noexcept
         : m_flash_spring(0.0f, SpringConfig::with_damping_ratio(280.0f, 1.0f, 1.0f, 0.01f, 0.05f)) {}
 
@@ -319,6 +323,8 @@ inline RollingNumber::operator WidgetPtr() && { return make_widget<RollingNumber
 // ============================================================================
 class RenderCrossfadeText final : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderCrossfadeText() noexcept
         : m_spring(1.0f, SpringConfig::with_damping_ratio(440.0f, 1.0f, 1.0f, 0.01f, 0.05f)) {}
 

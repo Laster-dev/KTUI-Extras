@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 namespace ktui {
 
 namespace detail {
@@ -25,6 +27,8 @@ inline void forget_render_subtree(RenderNode* node) noexcept {
 // - 双击标题栏切换最大化/还原；右键标题栏弹出 Fluent 2 停靠上下文菜单
 class RenderDetachedPaneShell : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     static constexpr float kBarHeight = 26.0f;
     static constexpr float kBtnWidth  = 28.0f;
 

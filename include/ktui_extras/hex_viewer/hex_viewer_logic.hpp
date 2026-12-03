@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include <ktui/core/strings.hpp>
 
 #include "hex_viewer_data.hpp"
@@ -24,6 +26,8 @@ namespace ktui {
 // - 键盘直接输入 0-9/A-F 就地修改字节，底部实时解码 u8 / i16 / i32 / f32 + LE/BE 端序切换 + 复制选区
 class RenderHexViewer : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     static constexpr float kRowH = 22.0f;
     static constexpr float kHeaderH = 26.0f;
     static constexpr float kFooterH = 28.0f;
@@ -471,10 +475,10 @@ private:
             mark_needs_paint();
         };
 
-        on_key = [this](KeyEvent& ev) {
-            if (!m_editable || m_selected < 0 || m_selected >= static_cast<int>(m_bytes.size())) return;
-            if (ev.type == PlatformEventType::ImeCommit && !ev.text.empty()) {
-                char c = ev.text[0];
+        on_key_event = [this](const KeyEvent& ev) -> KeyEventResult {
+            if (!m_editable || m_selected < 0 || m_selected >= static_cast<int>(m_bytes.size())) return KeyEventResult::Ignored;
+            if (ev.type == PlatformEventType::ImeCommit && !ev.character.empty()) {
+                char c = ev.character[0];
                 int nib = -1;
                 if (c >= '0' && c <= '9') nib = c - '0';
                 else if (c >= 'a' && c <= 'f') nib = 10 + (c - 'a');
@@ -494,23 +498,25 @@ private:
                     }
                     if (m_on_edited) m_on_edited(idx, m_bytes[idx]);
                     mark_needs_paint();
-                    ev.stop_propagation();
+                    /* handled */
                 }
-                return;
+                return KeyEventResult::Ignored;
             }
-            if (ev.type != PlatformEventType::KeyDown) return;
+            if (ev.type != PlatformEventType::KeyDown) return KeyEventResult::Ignored;
             auto move_sel = [&](int next) {
                 next = std::clamp(next, 0, static_cast<int>(m_bytes.size()) - 1);
                 m_selected = m_sel_end = next;
                 if (!ev.modifiers.shift) m_sel_anchor = next;
                 m_nibble_high = true;
                 mark_needs_paint();
-                ev.stop_propagation();
+                /* handled */
             };
-            if (ev.key_code == 0x25 && m_selected > 0) move_sel(m_selected - 1);
-            else if (ev.key_code == 0x27 && m_selected + 1 < static_cast<int>(m_bytes.size())) move_sel(m_selected + 1);
-            else if (ev.key_code == 0x26 && m_selected >= static_cast<int>(m_cols)) move_sel(m_selected - static_cast<int>(m_cols));
-            else if (ev.key_code == 0x28 && m_selected + static_cast<int>(m_cols) < static_cast<int>(m_bytes.size())) move_sel(m_selected + static_cast<int>(m_cols));
+            if (ktui::extras_detail::vk_from_key_event(ev) == 0x25 && m_selected > 0) move_sel(m_selected - 1);
+            else if (ktui::extras_detail::vk_from_key_event(ev) == 0x27 && m_selected + 1 < static_cast<int>(m_bytes.size())) move_sel(m_selected + 1);
+            else if (ktui::extras_detail::vk_from_key_event(ev) == 0x26 && m_selected >= static_cast<int>(m_cols)) move_sel(m_selected - static_cast<int>(m_cols));
+            else if (ktui::extras_detail::vk_from_key_event(ev) == 0x28 && m_selected + static_cast<int>(m_cols) < static_cast<int>(m_bytes.size())) move_sel(m_selected + static_cast<int>(m_cols));
+        
+            return KeyEventResult::Ignored;
         };
     }
 

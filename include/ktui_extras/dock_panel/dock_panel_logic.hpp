@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "dock_panel_data.hpp"
 #include "dock_panel_style.hpp"
 #include <ktui/core/strings.hpp>
@@ -22,6 +24,8 @@ namespace ktui {
 
 class RenderDockPanel : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     static constexpr float kHeaderHeight = 32.0f;
     static constexpr float kSplitterHit  = 6.0f;
     static constexpr float kMinPaneSize  = 110.0f;

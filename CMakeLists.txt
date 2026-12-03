@@ -18,22 +18,26 @@ option(KTUI_EXTRAS_FETCH_CORE "Fetch KerneTile from GitHub if local KERNETILE_RO
 # 允许外部传入 KerneTile 源码根目录，或通过 FetchContent 自动拉取
 set(KERNETILE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../KerneTile" CACHE PATH "Path to KerneTile core repository")
 
-add_library(ktui_extras INTERFACE)
+file(GLOB_RECURSE KTUI_EXTRAS_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+)
+
+add_library(ktui_extras STATIC ${KTUI_EXTRAS_SOURCES})
 add_library(KTUI::extras ALIAS ktui_extras)
 
-target_include_directories(ktui_extras INTERFACE
+target_include_directories(ktui_extras PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
 
 if (TARGET KTUI::core)
-    target_link_libraries(ktui_extras INTERFACE KTUI::core)
+    target_link_libraries(ktui_extras PUBLIC KTUI::core)
 elseif (EXISTS "${KERNETILE_ROOT}/CMakeLists.txt")
     add_subdirectory("${KERNETILE_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/kernetile_core" EXCLUDE_FROM_ALL)
     if (TARGET KTUI::core)
-        target_link_libraries(ktui_extras INTERFACE KTUI::core)
+        target_link_libraries(ktui_extras PUBLIC KTUI::core)
     else()
-        target_link_libraries(ktui_extras INTERFACE ktui_pal kernetile_engine)
+        target_link_libraries(ktui_extras PUBLIC ktui_pal kernetile_engine)
     endif()
 elseif (KTUI_EXTRAS_FETCH_CORE)
     include(FetchContent)
@@ -44,7 +48,7 @@ elseif (KTUI_EXTRAS_FETCH_CORE)
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(KerneTile)
-    target_link_libraries(ktui_extras INTERFACE KTUI::core)
+    target_link_libraries(ktui_extras PUBLIC KTUI::core)
 endif()
 
 if (KTUI_EXTRAS_BUILD_GALLERY)

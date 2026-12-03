@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "scroll_linked_data.hpp"
 #include "scroll_linked_style.hpp"
 #include <ktui/widgets/scroll/scrollbar.hpp>
@@ -22,6 +24,8 @@ namespace ktui {
 // ============================================================================
 class RenderStickyParallaxScrollView final : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderStickyParallaxScrollView() noexcept {
         setup_behavior();
     }

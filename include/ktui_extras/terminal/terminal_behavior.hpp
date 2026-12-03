@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 namespace ktui {
 
 inline void RenderTerminal::ensure_find_bar() {
@@ -333,10 +335,10 @@ inline void RenderTerminal::setup_behavior() {
         mark_needs_paint();
     };
 
-    on_key = [this](KeyEvent& e) {
-        if (e.type != PlatformEventType::KeyDown) return;
+    on_key_event = [this](const KeyEvent& e) -> KeyEventResult {
+        if (e.type != PlatformEventType::KeyDown) return KeyEventResult::Ignored;
 
-        const uint32_t vk = e.key_code;
+        const uint32_t vk = ktui::extras_detail::vk_from_key_event(e);
         const bool ctrl = e.modifiers.ctrl;
         const bool shift = e.modifiers.shift;
         const bool alt = e.modifiers.alt;
@@ -344,33 +346,27 @@ inline void RenderTerminal::setup_behavior() {
         // Windows Terminal 全局快捷键
         if (ctrl && shift && vk == 'F') {
             toggle_find();
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
         if (ctrl && shift && vk == 'C') {
             copy_selection();
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
         if (ctrl && shift && vk == 'V') {
             paste_from_clipboard();
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
         if (ctrl && !alt && (vk == 0xBB /* VK_OEM_PLUS */ || vk == 0x6B /* VK_ADD */)) {
             set_font_size(m_font_size + 1.5f);
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
         if (ctrl && !alt && (vk == 0xBD /* VK_OEM_MINUS */ || vk == 0x6D /* VK_SUBTRACT */)) {
             set_font_size(m_font_size - 1.5f);
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
         if (ctrl && !alt && (vk == '0' || vk == 0x60)) {
             set_font_size(m_default_font_size);
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
 
         // 查找栏激活态拦截按键
@@ -391,8 +387,7 @@ inline void RenderTerminal::setup_behavior() {
                     mark_needs_paint();
                 }
             }
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
 
         // Shift+PgUp / Shift+PgDn 翻页浏览历史回滚
@@ -401,16 +396,14 @@ inline void RenderTerminal::setup_behavior() {
             clamp_scroll();
             m_scrollbar.notify_activity();
             mark_needs_paint();
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
         if (shift && !ctrl && vk == 0x22) { // PageDown
             m_scroll_y = std::min(max_scroll_y(), m_scroll_y + m_size.y * 0.85f);
             clamp_scroll();
             m_scrollbar.notify_activity();
             mark_needs_paint();
-            e.stop_propagation();
-            return;
+            return KeyEventResult::Handled;
         }
 
         // 编码标准 VT100 / xterm 序列发给后端
@@ -418,9 +411,11 @@ inline void RenderTerminal::setup_behavior() {
         if (!seq.empty()) {
             clear_selection();
             send_to_backend(seq);
-            e.stop_propagation();
+            /* handled */
         }
-    };
+    
+            return KeyEventResult::Ignored;
+        };
 }
 
 inline std::string RenderTerminal::encode_vt_key(uint32_t vk, bool ctrl, bool shift, bool alt, bool app_cursor) {

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "time_picker_data.hpp"
 #include "time_picker_style.hpp"
 #include <ktui/widgets/common/fluent_chrome.hpp>
@@ -24,6 +26,8 @@ namespace ktui {
 // WinUI 3 TimePicker 固定尺寸滚轮选时浮层
 class RenderTimePickerPopup : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderTimePickerPopup(TimeOfDay initial,
                           bool use_24h,
                           int minute_increment,
@@ -374,6 +378,8 @@ private:
 // WinUI 3 TimePicker 紧凑触发器渲染盒
 class RenderTimePicker : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderTimePicker() noexcept {
         is_focusable = true;
         cursor_shape = CursorShape::PointingHand;

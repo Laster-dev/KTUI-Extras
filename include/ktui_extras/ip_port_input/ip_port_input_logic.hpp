@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "ip_port_input_data.hpp"
 #include "ip_port_input_style.hpp"
 #include <ktui/pal/clipboard.hpp>
@@ -41,15 +43,14 @@ public:
             if (m_user_on_changed) m_user_on_changed(ip_string(), m_port);
         });
 
-        set_key_intercept([this](KeyEvent& ev) -> bool {
+        set_key_intercept([this](const KeyEvent& ev) -> KeyEventResult {
             if (ev.type == PlatformEventType::KeyDown && ev.modifiers.ctrl &&
-                (ev.key_code == 'V' || ev.key_code == 'v')) {
+                (ktui::extras_detail::vk_from_key_event(ev) == 'V' || ktui::extras_detail::vk_from_key_event(ev) == 'v')) {
                 if (paste_text(Clipboard::get_text())) {
-                    ev.stop_propagation();
-                    return true;
+                    return KeyEventResult::Handled;
                 }
             }
-            return false;
+            return KeyEventResult::Ignored;
         });
     }
 

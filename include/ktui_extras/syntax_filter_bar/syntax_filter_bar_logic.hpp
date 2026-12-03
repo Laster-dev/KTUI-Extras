@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include <ktui/core/strings.hpp>
 
 #include "syntax_filter_bar_data.hpp"
@@ -26,16 +28,15 @@ public:
         set_ghost_badge(FrameworkStrings::current().syntax_filter_tab_badge);
 
         set_on_change([this](const std::string&) { evaluate(); });
-        set_key_intercept([this](KeyEvent& ev) -> bool {
-            if (ev.type == PlatformEventType::KeyDown && ev.key_code == 0x09 && !m_cur_ghost.empty()) {
+        set_key_intercept([this](const KeyEvent& ev) -> KeyEventResult {
+            if (ev.type == PlatformEventType::KeyDown && ktui::extras_detail::vk_from_key_event(ev) == 0x09 && !m_cur_ghost.empty()) {
                 std::string next = RenderTextBox::text() + m_cur_ghost;
                 RenderTextBox::set_text(next);
                 set_cursor_index(next.size());
                 evaluate();
-                ev.stop_propagation();
-                return true;
+                return KeyEventResult::Handled;
             }
-            return false;
+            return KeyEventResult::Ignored;
         });
 
         // 触控右滑手势接受字段自动补全

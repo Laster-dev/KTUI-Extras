@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "pips_pager_data.hpp"
 #include "pips_pager_style.hpp"
 #include <ktui/widgets/common/fluent_icons.hpp>
@@ -19,6 +21,8 @@ namespace ktui {
 // 切换页码时当前圆点平滑放大至 22px 并在圆内淡入显示页码数字，停留 1 秒后数字淡出、圆点平滑缩回
 class RenderPipsPager : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderPipsPager() noexcept {
         is_focusable = true;
         cursor_shape = CursorShape::Arrow;

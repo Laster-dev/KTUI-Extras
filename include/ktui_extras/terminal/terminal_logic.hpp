@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include "terminal_data.hpp"
 #include "terminal_style.hpp"
 #include <ktui/core/strings.hpp>
@@ -77,6 +79,8 @@ private:
 // ==============================================================================
 class RenderTerminal : public RenderBox, public ITextInputClient {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     static constexpr float kPadX = 10.0f;
     static constexpr float kPadY = 8.0f;
     static constexpr float kMinFontSize = 8.0f;

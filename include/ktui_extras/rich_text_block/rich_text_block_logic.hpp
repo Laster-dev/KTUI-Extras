@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ktui_extras/detail/event_compat.hpp>
+
 #include <ktui/core/strings.hpp>
 
 #include "rich_text_block_data.hpp"
@@ -21,6 +23,8 @@ namespace ktui {
 // 可点击超链接 (Hyperlink) 以及跨行鼠标拖拽选区与 Ctrl+C / Ctrl+A 复制
 class RenderRichTextBlock : public RenderBox {
 public:
+    KTUI_EXTRAS_STANDARD_INPUT_MESSAGE()
+
     RenderRichTextBlock() noexcept {
         is_focusable = true;
         cursor_shape = CursorShape::Arrow;
@@ -508,16 +512,18 @@ private:
                 mark_needs_paint();
             }
         };
-        on_key = [this](KeyEvent& e) {
-            if (!m_selectable || e.type != PlatformEventType::KeyDown || !e.modifiers.ctrl) return;
-            if (e.key_code == 'C' || e.key_code == 'c') {
+        on_key_event = [this](const KeyEvent& e) -> KeyEventResult {
+            if (!m_selectable || e.type != PlatformEventType::KeyDown || !e.modifiers.ctrl) return KeyEventResult::Ignored;
+            if (ktui::extras_detail::vk_from_key_event(e) == 'C' || ktui::extras_detail::vk_from_key_event(e) == 'c') {
                 std::string sel = selected_text();
                 if (!sel.empty()) Clipboard::set_text(sel);
-                e.stop_propagation();
-            } else if (e.key_code == 'A' || e.key_code == 'a') {
+                /* handled */
+            } else if (ktui::extras_detail::vk_from_key_event(e) == 'A' || ktui::extras_detail::vk_from_key_event(e) == 'a') {
                 select_all();
-                e.stop_propagation();
+                /* handled */
             }
+        
+            return KeyEventResult::Ignored;
         };
     }
 
